@@ -60,14 +60,30 @@
         </div>
       </div>
 
-      <form method="POST" action="{{ route('student.voucher.paid') }}">
+      <form method="POST" action="{{ route('student.voucher.paid') }}" enctype="multipart/form-data">
         @csrf
+        
+        <div style="margin-bottom:16px;">
+          <label style="font-size:11px;font-weight:700;letter-spacing:1.5px;text-transform:uppercase;color:var(--ink3);display:block;margin-bottom:7px;">Upload Payment Proof (Receipt Screenshot)</label>
+          <input type="file" name="payment_proof" accept="image/*"
+            style="width:100%;padding:10px;background:var(--surface2);border:1px dashed var(--border2);border-radius:8px;color:var(--ink);font-size:13px;outline:none;"
+            required>
+        </div>
+
+        <div style="margin-bottom:20px;">
+          <label style="font-size:11px;font-weight:700;letter-spacing:1.5px;text-transform:uppercase;color:var(--ink3);display:block;margin-bottom:7px;">Reference Notes / Details (Optional)</label>
+          <textarea name="notes" placeholder="e.g., GCash ref#, date of payment..."
+            style="width:100%;height:70px;padding:12px;background:var(--surface2);border:1px solid var(--border);border-radius:8px;color:var(--ink);font-size:13px;font-family:inherit;resize:none;outline:none;transition:border-color 0.2s;"
+            onfocus="this.style.borderColor='var(--indigo)'"
+            onblur="this.style.borderColor='var(--border)'"></textarea>
+        </div>
+
         <button type="submit"
-          style="width:100%;padding:12px;background:var(--ink);color:#fff;border:none;border-radius:8px;font-size:14px;font-weight:700;font-family:'Bricolage Grotesque',sans-serif;cursor:pointer;letter-spacing:-0.01em;transition:background 0.2s;"
-          onmouseover="this.style.background='var(--ink2)'"
-          onmouseout="this.style.background='var(--ink)'"
-          onclick="return confirm('Confirm that you have completed payment?')">
-          ✓ I Have Paid — Notify Admin
+          style="width:100%;padding:12px;background:var(--indigo);color:#fff;border:none;border-radius:8px;font-size:14px;font-weight:700;cursor:pointer;letter-spacing:-0.01em;transition:all 0.2s;"
+          onmouseover="this.style.background='var(--indigo2)'"
+          onmouseout="this.style.background='var(--indigo)'"
+          onclick="return confirm('Confirm that you have completed payment and uploaded the correct proof?')">
+          ✓ Submit Payment Proof — Notify Admin
         </button>
       </form>
     </div>
@@ -94,7 +110,7 @@
         </div>
 
         <p style="font-size:13px;color:var(--ink3);margin-bottom:20px;line-height:1.6;">
-          Your teacher or admin will provide a voucher code after payment is confirmed.
+          Your facilitator or admin will provide a voucher code after payment is confirmed.
           Enter it below to unlock your modules instantly.
         </p>
 
@@ -129,7 +145,7 @@
       {{-- Info note --}}
       <div style="background:var(--surface2);border:1px solid var(--border);border-radius:10px;padding:16px 18px;font-size:12.5px;color:var(--ink3);line-height:1.65;">
         <strong style="display:block;margin-bottom:4px;color:var(--ink);">Don't have a code yet?</strong>
-        Contact your teacher or admin. They will assign a voucher to your account after verifying your payment.
+        Contact your facilitator or admin. They will assign a voucher to your account after verifying your payment.
         Once assigned, you'll receive an email with your code and instructions.
       </div>
     </div>

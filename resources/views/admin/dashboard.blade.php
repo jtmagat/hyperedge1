@@ -35,10 +35,10 @@
     transform: translateY(16px);
   }
   .dash-headline {
-    font-family: 'Syne', sans-serif;
+    font-family: 'DM Sans', sans-serif;
     font-size: 38px;
     font-weight: 800;
-    letter-spacing: -0.05em;
+    letter-spacing: -0.03em;
     color: var(--ink);
     line-height: 1;
     margin-bottom: 6px;
@@ -88,10 +88,10 @@
     margin-bottom: 14px;
   }
   .kpi-value {
-    font-family: 'Syne', sans-serif;
+    font-family: 'DM Sans', sans-serif;
     font-size: 46px;
-    font-weight: 800;
-    letter-spacing: -0.06em;
+    font-weight: 900;
+    letter-spacing: -0.02em;
     color: var(--ink);
     line-height: 1;
   }
@@ -139,10 +139,10 @@
     opacity: 0;
   }
   .section-label-text {
-    font-family: 'Syne', sans-serif;
+    font-family: 'DM Sans', sans-serif;
     font-size: 10px;
-    font-weight: 700;
-    letter-spacing: 3px;
+    font-weight: 800;
+    letter-spacing: 2px;
     text-transform: uppercase;
     color: var(--ink);
   }
@@ -220,10 +220,10 @@
   /* ── QUICK ACTIONS PANEL ────────────────── */
   .actions-panel { opacity: 0; transform: translateX(12px); }
   .actions-head {
-    font-family: 'Syne', sans-serif;
+    font-family: 'DM Sans', sans-serif;
     font-size: 10px;
-    font-weight: 700;
-    letter-spacing: 3px;
+    font-weight: 800;
+    letter-spacing: 2px;
     text-transform: uppercase;
     color: var(--ink);
     margin-bottom: 14px;
@@ -288,7 +288,7 @@
       <div class="kpi-value accent-navy">{{ $totalStudents }}</div>
     </div>
     <div class="kpi">
-      <div class="kpi-label">Teachers</div>
+      <div class="kpi-label">Facilitators</div>
       <div class="kpi-value">{{ $totalTeachers }}</div>
     </div>
     <div class="kpi {{ $pendingVouchers > 0 ? 'kpi-alert' : '' }}">
@@ -304,6 +304,127 @@
     </div>
   </div>
 
+  {{-- Advanced Analytics Panel --}}
+  <div style="background:var(--surface); border:1px solid var(--border); border-radius:var(--r-lg); padding:28px 24px; margin-bottom:36px; opacity:0; transform:translateY(12px);" id="analytics-section">
+      <!-- Title -->
+      <div style="display:flex; justify-content:space-between; align-items:center; border-bottom:1px solid var(--border); padding-bottom:14px; margin-bottom:20px;">
+          <h2 style="font-family:'DM Sans',sans-serif; font-size:16px; font-weight:800; text-transform:uppercase; letter-spacing:0.5px; display:inline-flex; align-items:center; gap:8px; color:var(--navy);">
+              📊 Advanced Analytics Dashboard
+          </h2>
+          <span style="font-size:11px; color:var(--muted); font-weight:600; font-family:'JetBrains Mono',monospace;">{{ $attempts->total() }} attempts filtered</span>
+      </div>
+
+      <!-- Filters Panel -->
+      <form method="GET" action="{{ url()->current() }}" style="display:grid; grid-template-columns:repeat(auto-fit, minmax(200px, 1fr)) auto; gap:16px; align-items:end; margin-bottom:24px; background:var(--bg); padding:16px; border-radius:var(--r); border:1px solid var(--border);">
+          <div>
+              <label style="display:block; font-size:9px; font-weight:700; letter-spacing:1.5px; text-transform:uppercase; color:var(--muted); margin-bottom:6px;">Date Range</label>
+              <select name="date_range" style="width:100%; padding:10px; border:1px solid var(--border); border-radius:var(--r); background:var(--surface); font-size:13px; color:var(--ink2);">
+                  <option value="">All Time</option>
+                  <option value="7_days" {{ request('date_range') == '7_days' ? 'selected' : '' }}>Last 7 Days</option>
+                  <option value="30_days" {{ request('date_range') == '30_days' ? 'selected' : '' }}>Last 30 Days</option>
+              </select>
+          </div>
+          <div>
+              <label style="display:block; font-size:9px; font-weight:700; letter-spacing:1.5px; text-transform:uppercase; color:var(--muted); margin-bottom:6px;">Quiz Target</label>
+              <select name="quiz_id" style="width:100%; padding:10px; border:1px solid var(--border); border-radius:var(--r); background:var(--surface); font-size:13px; color:var(--ink2);">
+                  <option value="">All Quizzes & Exams</option>
+                  @foreach($quizzes as $q)
+                      <option value="{{ $q->id }}" {{ request('quiz_id') == $q->id ? 'selected' : '' }}>{{ $q->title }}</option>
+                  @endforeach
+              </select>
+          </div>
+          <div>
+              <label style="display:block; font-size:9px; font-weight:700; letter-spacing:1.5px; text-transform:uppercase; color:var(--muted); margin-bottom:6px;">Score Sort / Threshold</label>
+              <select name="score_filter" style="width:100%; padding:10px; border:1px solid var(--border); border-radius:var(--r); background:var(--surface); font-size:13px; color:var(--ink2);">
+                  <option value="">All Scores</option>
+                  <option value="passed" {{ request('score_filter') == 'passed' ? 'selected' : '' }}>Passed Attempts Only</option>
+                  <option value="failed" {{ request('score_filter') == 'failed' ? 'selected' : '' }}>Failed Attempts Only</option>
+                  <option value="high_score" {{ request('score_filter') == 'high_score' ? 'selected' : '' }}>Highest Scores First</option>
+                  <option value="low_score" {{ request('score_filter') == 'low_score' ? 'selected' : '' }}>Lowest Scores First</option>
+              </select>
+          </div>
+          <div style="display:flex; gap:8px;">
+              <button type="submit" class="btn btn-primary" style="padding:11px 20px; border:none; background:var(--navy); color:#fff;">Filter 🔍</button>
+              @if(request()->anyFilled(['date_range', 'quiz_id', 'score_filter']))
+                  <a href="{{ request()->url() }}" class="btn btn-ghost" style="padding:11px 20px; display:inline-flex; align-items:center; text-decoration:none; color:var(--ink3);">Reset ↩</a>
+              @endif
+          </div>
+      </form>
+
+      <!-- Aggregated Analytics Cards -->
+      <div style="display:grid; grid-template-columns:repeat(auto-fit, minmax(200px, 1fr)); gap:16px; margin-bottom:28px;">
+          <div style="background:var(--bg); border:1px solid var(--border); border-radius:var(--r); padding:18px; text-align:center; transition: transform 0.2s;" onmouseover="this.style.transform='translateY(-2px)'" onmouseout="this.style.transform='none'">
+              <div style="font-size:9px; font-weight:700; letter-spacing:1px; text-transform:uppercase; color:var(--muted); margin-bottom:8px;">Attempts Count</div>
+              <div style="font-family:'DM Sans',sans-serif; font-size:36px; font-weight:900; color:var(--navy); letter-spacing:-0.02em;">{{ $filteredCount }}</div>
+          </div>
+          <div style="background:var(--bg); border:1px solid var(--border); border-radius:var(--r); padding:18px; text-align:center; transition: transform 0.2s;" onmouseover="this.style.transform='translateY(-2px)'" onmouseout="this.style.transform='none'">
+              <div style="font-size:9px; font-weight:700; letter-spacing:1px; text-transform:uppercase; color:var(--muted); margin-bottom:8px;">Average Score</div>
+              <div style="font-family:'DM Sans',sans-serif; font-size:36px; font-weight:900; color:var(--gold); letter-spacing:-0.02em;">{{ $averagePct }}%</div>
+          </div>
+          <div style="background:var(--bg); border:1px solid var(--border); border-radius:var(--r); padding:18px; text-align:center; transition: transform 0.2s;" onmouseover="this.style.transform='translateY(-2px)'" onmouseout="this.style.transform='none'">
+              <div style="font-size:9px; font-weight:700; letter-spacing:1px; text-transform:uppercase; color:var(--muted); margin-bottom:8px;">Course Passing Rate</div>
+              <div style="font-family:'DM Sans',sans-serif; font-size:36px; font-weight:900; color:#1a6b42; letter-spacing:-0.02em;">{{ $passingRate }}%</div>
+          </div>
+      </div>
+
+      <!-- attempts List Table -->
+      <div style="overflow-x:auto;">
+          <table class="student-table" style="width:100%; border-collapse:collapse; min-width:700px;">
+              <thead>
+                  <tr>
+                      <th style="padding:12px 10px; border-bottom:2px solid var(--border); font-size:9px; font-weight:700; letter-spacing:1px; text-transform:uppercase; color:var(--muted2); text-align:left;">Student</th>
+                      <th style="padding:12px 10px; border-bottom:2px solid var(--border); font-size:9px; font-weight:700; letter-spacing:1px; text-transform:uppercase; color:var(--muted2); text-align:left;">Quiz Module</th>
+                      <th style="padding:12px 10px; border-bottom:2px solid var(--border); font-size:9px; font-weight:700; letter-spacing:1px; text-transform:uppercase; color:var(--muted2); text-align:left;">Date Taken</th>
+                      <th style="padding:12px 10px; border-bottom:2px solid var(--border); font-size:9px; font-weight:700; letter-spacing:1px; text-transform:uppercase; color:var(--muted2); text-align:center;">Attempt</th>
+                      <th style="padding:12px 10px; border-bottom:2px solid var(--border); font-size:9px; font-weight:700; letter-spacing:1px; text-transform:uppercase; color:var(--muted2); text-align:center;">Score</th>
+                      <th style="padding:12px 10px; border-bottom:2px solid var(--border); font-size:9px; font-weight:700; letter-spacing:1px; text-transform:uppercase; color:var(--muted2); text-align:center;">Status</th>
+                  </tr>
+              </thead>
+              <tbody>
+                  @forelse($attempts as $att)
+                      <tr style="border-bottom:1px solid var(--border); opacity: 1 !important; transform: none !important;">
+                          <td style="padding:12px 10px;">
+                              <div style="font-weight:600; color:var(--ink); font-size:13.5px;">{{ $att->user->full_name }}</div>
+                              <div style="font-size:11px; color:var(--muted);">{{ $att->user->email }}</div>
+                          </td>
+                          <td style="padding:12px 10px;">
+                              <div style="font-weight:600; color:var(--ink2); font-size:13.5px;">{{ $att->quiz->title }}</div>
+                              <div style="font-size:10px; color:var(--gold); text-transform:uppercase; letter-spacing:0.5px; font-weight:700; margin-top:2px;">
+                                  {{ $att->quiz->type === 'final_exam' ? '🎓 Final Exam' : '📚 Module ' . ($att->quiz->module ? $att->quiz->module->order : 'Assessment') }}
+                              </div>
+                          </td>
+                          <td style="padding:12px 10px; font-size:12px; color:var(--muted);">
+                              {{ $att->created_at->format('M j, Y · g:i A') }}
+                          </td>
+                          <td style="padding:12px 10px; text-align:center; font-family:'JetBrains Mono',monospace; font-size:12px; font-weight:700; color:var(--ink3);">
+                              #{{ $att->attempt_number }}
+                          </td>
+                          <td style="padding:12px 10px; text-align:center;">
+                              <span style="font-family:'JetBrains Mono',monospace; font-size:14px; font-weight:800; color:{{ $att->passed ? '#1a6b42' : '#c0392b' }};">
+                                  {{ $att->score }}<small style="color:var(--muted); font-weight:500; font-size:11px;">/{{ $att->total_points }}</small>
+                              </span>
+                          </td>
+                          <td style="padding:12px 10px; text-align:center;">
+                              <span class="v-badge {{ $att->passed ? 'approved' : 'pending' }}" style="font-size:9px; letter-spacing:1px; font-weight:700; border-radius:12px;">
+                                  {{ $att->passed ? 'PASSED' : 'FAILED' }}
+                              </span>
+                          </td>
+                      </tr>
+                  @empty
+                      <tr>
+                          <td colspan="6" style="padding:32px; text-align:center; color:var(--muted); font-size:13px;">No quiz attempts logged matching the selected filters.</td>
+                      </tr>
+                  @endforelse
+              </tbody>
+          </table>
+      </div>
+
+      <!-- Pagination -->
+      <div style="margin-top:20px; display:flex; justify-content:center;">
+          {{ $attempts->links() }}
+      </div>
+  </div>
+
   {{-- Main Grid --}}
   <div class="dash-grid">
 
@@ -311,7 +432,7 @@
     <div>
       <div class="section-label" id="sl-students">
         <div class="section-label-text">Recent Students</div>
-        <a href="{{ route('admin.teachers.index') }}" class="section-label-link">View all →</a>
+        <a href="{{ route('admin.students.index') }}" class="section-label-link">View all →</a>
       </div>
 
       @if($recentStudents->count())
@@ -372,16 +493,16 @@
       <div class="actions-head">Actions</div>
       <div class="action-list">
         <a href="{{ route('admin.teachers.create') }}" class="action-link primary">
-          <div class="action-eyebrow">Teachers</div>
-          <div class="action-text">Add Teacher Account</div>
+          <div class="action-eyebrow">Facilitators</div>
+          <div class="action-text">Add Facilitator Account</div>
         </a>
         <a href="{{ route('admin.vouchers.index') }}" class="action-link gold">
           <div class="action-eyebrow">Vouchers</div>
           <div class="action-text">Manage Vouchers</div>
         </a>
-        <a href="{{ route('admin.teachers.index') }}" class="action-link">
-          <div class="action-eyebrow">Teachers</div>
-          <div class="action-text">Manage Teachers</div>
+        <a href="{{ route('admin.students.index') }}" class="action-link">
+          <div class="action-eyebrow">Students</div>
+          <div class="action-text">Manage Students</div>
         </a>
       </div>
     </div>
@@ -396,6 +517,7 @@ document.addEventListener('DOMContentLoaded', () => {
   const tl = gsap.timeline({ defaults: { ease: 'power3.out' } });
   tl.to('#dh',         { opacity: 1, y: 0, duration: 0.6 })
     .to('#ks',         { opacity: 1, y: 0, duration: 0.5 }, '-=0.25')
+    .to('#analytics-section', { opacity: 1, y: 0, duration: 0.5 }, '-=0.2')
     .to('#sl-students, #sl-vouchers', { opacity: 1, duration: 0.3, stagger: 0.05 }, '-=0.1')
     .to('.student-row',  { opacity: 1, x: 0, duration: 0.3, stagger: 0.07 }, '-=0.1')
     .to('.voucher-row',  { opacity: 1, x: 0, duration: 0.3, stagger: 0.07 }, '-=0.45')

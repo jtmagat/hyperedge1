@@ -436,7 +436,7 @@
     <div class="notice-icon">🎟️</div>
     <div>
       <div class="notice-title">Voucher Required</div>
-      <div class="notice-body">Contact your teacher or admin to receive your exam access voucher after payment.</div>
+      <div class="notice-body">Contact your facilitator or admin to receive your exam access voucher after payment.</div>
     </div>
   </div>
   @endif
@@ -494,6 +494,28 @@
 
     {{-- Modules --}}
     <div>
+      @if($allModulesCompleted && !$finalQuizPassed && $finalQuiz)
+      <div class="final-exam-card" style="background: linear-gradient(135deg, #fbbf24 0%, #d97706 100%); border-radius: var(--r-lg); padding: 28px 24px; margin-bottom: 28px; position: relative; overflow: hidden; box-shadow: 0 10px 25px -5px rgba(217, 119, 6, 0.3); border: 1px solid rgba(251, 191, 36, 0.4); opacity: 0; transform: translateY(12px);" id="fec">
+        <!-- Floating shapes/icons for visual flair -->
+        <div style="position: absolute; right: -20px; bottom: -20px; font-size: 120px; opacity: 0.15; pointer-events: none; transform: rotate(15deg);">🎓</div>
+        <div style="position: relative; z-index: 2;">
+          <div style="font-size: 10px; font-weight: 800; letter-spacing: 2px; text-transform: uppercase; color: rgba(255, 255, 255, 0.9); margin-bottom: 8px;">UNLOCKED: FINAL CERTIFICATION</div>
+          <h2 style="font-family: 'Syne', sans-serif; font-size: 28px; font-weight: 800; color: #fff; line-height: 1.1; letter-spacing: -0.04em; margin-bottom: 10px;">HTML Developer Certification Exam</h2>
+          <p style="color: rgba(255, 255, 255, 0.95); font-size: 13px; line-height: 1.5; max-width: 580px; margin-bottom: 20px;">
+            Outstanding achievement! You have completed all learning modules and code challenges. You are now fully eligible to take the final evaluation. Pass it to unlock and print your official credentials.
+          </p>
+          <div style="display: flex; flex-wrap: wrap; gap: 16px; align-items: center;">
+            <a href="{{ route('student.quiz.show', $finalQuiz->id) }}" class="btn" style="background: #1c2333; color: #fff; font-size: 13px; font-weight: 700; padding: 12px 26px; border-radius: var(--r); text-decoration: none; display: inline-flex; align-items: center; gap: 8px; transition: all 0.2s;" onmouseover="this.style.transform='translateY(-2px)'; this.style.boxShadow='0 4px 12px rgba(0,0,0,0.2)';" onmouseout="this.style.transform='none'; this.style.boxShadow='none';">
+              Start Certification Exam →
+            </a>
+            <span style="font-size: 11px; font-weight: 600; color: rgba(255, 255, 255, 0.95); display: inline-flex; align-items: center; gap: 4px;">
+              <span>⏱</span> 30-Point Assessment
+            </span>
+          </div>
+        </div>
+      </div>
+      @endif
+
       <div class="section-label" id="sl-mods">
         <div class="section-label-text">
           Your Modules
@@ -546,7 +568,10 @@
         <div class="cert-title">Certificate of Completion</div>
         @if($certificate)
           <div class="cert-issued-code">{{ $certificate->certificate_code }}</div>
-          <a href="#" class="cert-btn">🏅 View Certificate</a>
+          <a href="{{ route('student.certificate') }}" class="cert-btn">🏅 View Certificate</a>
+        @elseif($allModulesCompleted && $finalQuizPassed)
+          <div class="cert-copy" style="color:rgba(255,255,255,0.75);margin-bottom:12px;font-size:12px;line-height:1.4;">Excellent! You've passed the final certification exam. View your credential below.</div>
+          <a href="{{ route('student.certificate') }}" class="cert-btn" style="background: linear-gradient(135deg, #fbbf24 0%, #d97706 100%); border: none;">🏅 View Certificate</a>
         @else
           <div class="cert-copy">Complete all modules and pass the final exam to earn your official certificate.</div>
           <button class="cert-btn disabled" disabled>🏅 Not yet earned</button>
@@ -585,6 +610,7 @@ document.addEventListener('DOMContentLoaded', () => {
     .to('#notice-voucher, #notice-cert', { opacity: 1, x: 0, duration: 0.35, stagger: 0.07 }, '-=0.3')
     .to('#ks',      { opacity: 1, y: 0, duration: 0.5 }, '-=0.2')
     .to('#pc',      { opacity: 1, y: 0, duration: 0.4 }, '-=0.2')
+    .to('#fec',     { opacity: 1, y: 0, duration: 0.4 }, '-=0.2')
     .to('#sl-mods', { opacity: 1, duration: 0.3 }, '-=0.1')
     .to('.mod-row', { opacity: 1, x: 0, duration: 0.35, stagger: 0.07 }, '-=0.1')
     .to('#ap',      { opacity: 1, x: 0, duration: 0.4 }, '-=0.5');

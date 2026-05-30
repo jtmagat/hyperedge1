@@ -44,25 +44,25 @@ class TeacherController extends Controller
 
         // Send credentials via email
         \Mail::raw(
-            "Hello {$teacher->full_name},\n\nYour HyperEdge Academy teacher account has been created.\n\nEmail: {$teacher->email}\nTemporary Password: {$tempPassword}\n\nPlease change your password after logging in.",
+            "Hello {$teacher->full_name},\n\nYour HyperEdge Academy facilitator account has been created.\n\nEmail: {$teacher->email}\nTemporary Password: {$tempPassword}\n\nPlease change your password after logging in.",
             function ($m) use ($teacher) {
-                $m->to($teacher->email)->subject('HyperEdge Academy — Teacher Account Created');
+                $m->to($teacher->email)->subject('HyperEdge Academy — Facilitator Account Created');
             }
         );
 
-        return redirect()->route('admin.teachers.index')->with('success', 'Teacher account created and credentials sent to their email.');
+        return redirect()->route('admin.teachers.index')->with('success', 'Facilitator account created and credentials sent to their email.');
     }
 
     public function toggle($id)
     {
         $teacher = User::where('role', 'teacher')->findOrFail($id);
         $teacher->update(['is_active' => !$teacher->is_active]);
-        return back()->with('success', 'Teacher status updated.');
+        return back()->with('success', 'Facilitator status updated.');
     }
 
     public function destroy($id)
     {
         User::where('role', 'teacher')->findOrFail($id)->delete();
-        return back()->with('success', 'Teacher removed.');
+        return back()->with('success', 'Facilitator removed.');
     }
 }

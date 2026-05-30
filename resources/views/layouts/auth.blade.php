@@ -391,8 +391,8 @@
           <div class="panel-feature">
             <div class="panel-feature-dot"></div>
             <div class="panel-feature-text">
-              <strong>Teacher-guided</strong>
-              Real instructors manage content and track your progress.
+              <strong>Facilitator-guided</strong>
+              Real facilitators manage content and track your progress.
             </div>
           </div>
         </div>

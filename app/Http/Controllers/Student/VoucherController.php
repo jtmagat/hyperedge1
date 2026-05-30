@@ -68,22 +68,36 @@ class VoucherController extends Controller
      *
      * Your Voucher schema has no payment_proof column, so we only toggle is_paid.
      */
-    public function markPaid()
+    public function markPaid(Request $request)
     {
         $user    = Auth::user();
         $voucher = $user->voucher;
 
         if (!$voucher) {
-            return back()->withErrors(['paid' => 'No voucher is linked to your account. Contact your teacher or admin.']);
+            return back()->withErrors(['paid' => 'No voucher is linked to your account. Contact your facilitator or admin.']);
         }
 
         if ($voucher->is_approved) {
             return back()->with('success', 'Your voucher is already approved.');
         }
 
-        $voucher->update(['is_paid' => true]);
+        $request->validate([
+            'payment_proof' => 'required|image|mimes:jpeg,png,jpg,gif,webp|max:10240', // 10MB Max Image
+            'notes'         => 'nullable|string|max:1000',
+        ]);
+
+        $path = null;
+        if ($request->hasFile('payment_proof')) {
+            $path = $request->file('payment_proof')->store('payment_proofs', 'public');
+        }
+
+        $voucher->update([
+            'is_paid'       => true,
+            'payment_proof' => $path,
+            'notes'         => $request->notes,
+        ]);
 
         return redirect()->route('student.voucher')
-                         ->with('success', 'Payment marked! An admin will review and approve your access shortly.');
+                         ->with('success', 'Payment proof submitted! An admin will review and approve your access shortly.');
     }
 }

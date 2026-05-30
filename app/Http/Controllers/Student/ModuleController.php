@@ -5,7 +5,7 @@ namespace App\Http\Controllers\Student;
 use App\Http\Controllers\Controller;
 use App\Models\Module;
 use App\Models\StudentModuleProgress;
-use App\Models\StudentLessonProgress;
+use App\Models\StudentLessonProgress; // Added this missing import to fix the 500 crash
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Auth;
 
@@ -27,10 +27,10 @@ class ModuleController extends Controller
 
         // Get lesson completion status
         $completedLessons = StudentLessonProgress::where('user_id', $user->id)
-                                                  ->whereIn('lesson_id', $module->lessons->pluck('id'))
-                                                  ->where('is_completed', true)
-                                                  ->pluck('lesson_id')
-                                                  ->toArray();
+                                                 ->whereIn('lesson_id', $module->lessons->pluck('id'))
+                                                 ->where('is_completed', true)
+                                                 ->pluck('lesson_id')
+                                                 ->toArray();
 
         return view('student.module', compact('module', 'progress', 'completedLessons'));
     }

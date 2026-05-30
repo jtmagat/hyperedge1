@@ -1,10 +1,10 @@
 @extends('layouts.admin')
-@section('title', 'Teachers')
+@section('title', 'Facilitators')
 @section('content')
 
 <div class="flex items-center justify-between mb-6">
-    <div class="section-title">All Teachers</div>
-    <a href="{{ route('admin.teachers.create') }}" class="btn btn-primary">+ Add Teacher</a>
+    <div class="section-title">All Facilitators</div>
+    <a href="{{ route('admin.teachers.create') }}" class="btn btn-primary">+ Add Facilitator</a>
 </div>
 
 <div class="card">
@@ -33,7 +33,7 @@
                                 {{ $teacher->is_active ? 'Deactivate' : 'Activate' }}
                             </button>
                         </form>
-                        <form method="POST" action="{{ route('admin.teachers.destroy', $teacher->id) }}" onsubmit="return confirm('Delete this teacher?')">
+                        <form method="POST" action="{{ route('admin.teachers.destroy', $teacher->id) }}" onsubmit="return confirm('Delete this facilitator?')">
                             @csrf @method('DELETE')
                             <button type="submit" class="btn btn-danger btn-sm">Delete</button>
                         </form>
@@ -41,7 +41,7 @@
                 </td>
             </tr>
             @empty
-            <tr><td colspan="5" style="text-align:center;color:var(--muted);padding:32px;">No teachers yet. Add one!</td></tr>
+            <tr><td colspan="5" style="text-align:center;color:var(--muted);padding:32px;">No facilitators yet. Add one!</td></tr>
             @endforelse
         </tbody>
     </table>

@@ -6,6 +6,7 @@
 <meta name="csrf-token" content="{{ csrf_token() }}">
 <title>@yield('title', 'Student') — HyperEdge Academy</title>
 <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:ital,wght@0,300;0,400;0,500;0,600;0,700;0,800;1,400&family=Inter:wght@300;400;500;600&family=JetBrains+Mono:wght@400;500;600&display=swap" rel="stylesheet">
+<script src="https://cdn.jsdelivr.net/npm/axios/dist/axios.min.js"></script>
 <style>
 *,*::before,*::after{margin:0;padding:0;box-sizing:border-box}
 
@@ -358,6 +359,9 @@ body { display:flex; min-height:100vh; }
     <div class="nav-section">Main</div>
     <a href="{{ route('student.dashboard') }}" class="nav-item {{ request()->routeIs('student.dashboard') ? 'active' : '' }}">
       ⊞ Dashboard
+    </a>
+    <a href="{{ route('student.voucher') }}" class="nav-item {{ request()->routeIs('student.voucher') ? 'active' : '' }}">
+      🎟️ Voucher & Payment
     </a>
     <div class="nav-section">Modules</div>
     <a href="{{ route('student.dashboard') }}" class="nav-item">

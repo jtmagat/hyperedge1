@@ -15,6 +15,8 @@ class Voucher extends Model
         'is_approved',
         'approved_at',
         'used_at',
+        'payment_proof',
+        'notes',
     ];
 
     protected $casts = [

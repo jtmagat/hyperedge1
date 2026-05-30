@@ -116,4 +116,74 @@ class ModuleController extends Controller
         $lesson->delete();
         return back()->with('success', 'Lesson deleted.');
     }
+
+    public function editLesson($id)
+    {
+        $lesson = Lesson::findOrFail($id);
+        $module = Module::where('teacher_id', Auth::id())->findOrFail($lesson->module_id);
+        return view('teacher.modules.edit_lesson', compact('lesson', 'module'));
+    }
+
+    public function updateLesson(Request $request, $id)
+    {
+        $lesson = Lesson::findOrFail($id);
+        $module = Module::where('teacher_id', Auth::id())->findOrFail($lesson->module_id);
+
+        $request->validate([
+            'title'                  => 'required|string|max:255',
+            'type'                   => 'required|in:video,ppt,pdf',
+            'video_url'              => 'nullable|url',
+            'file'                   => 'nullable|file|mimes:pdf,ppt,pptx|max:51200',
+            'order'                  => 'required|integer|min:1',
+            'video_explanation'      => 'nullable|string',
+            'code_snippet'           => 'nullable|string',
+            'code_explanation_video' => 'nullable|url',
+            'video_thumbnail_file'   => 'nullable|image|mimes:jpeg,png,jpg,gif,webp|max:10240',
+            'ppt_slides'             => 'nullable|array',
+        ]);
+
+        $data = [
+            'title'                  => $request->title,
+            'type'                   => $request->type,
+            'video_url'              => $request->video_url,
+            'order'                  => $request->order,
+            'video_explanation'      => $request->video_explanation,
+            'code_snippet'           => $request->code_snippet,
+            'code_explanation_video' => $request->code_explanation_video,
+        ];
+
+        if ($request->has('ppt_slides')) {
+            // Filter empty slides or sanitize
+            $slides = [];
+            foreach ($request->ppt_slides as $slide) {
+                if (!empty($slide['title']) || !empty($slide['content'])) {
+                    $slides[] = [
+                        'title' => $slide['title'] ?? '',
+                        'content' => $slide['content'] ?? '',
+                    ];
+                }
+            }
+            $data['ppt_slides'] = $slides;
+        } else {
+            $data['ppt_slides'] = null;
+        }
+
+        if ($request->hasFile('file')) {
+            if ($lesson->file_path) {
+                Storage::disk('public')->delete($lesson->file_path);
+            }
+            $data['file_path'] = $request->file('file')->store("modules/{$module->id}/lessons", 'public');
+        }
+
+        if ($request->hasFile('video_thumbnail_file')) {
+            if ($lesson->video_thumbnail) {
+                Storage::disk('public')->delete($lesson->video_thumbnail);
+            }
+            $data['video_thumbnail'] = $request->file('video_thumbnail_file')->store("modules/{$module->id}/thumbnails", 'public');
+        }
+
+        $lesson->update($data);
+
+        return redirect()->route('teacher.modules.show', $module->id)->with('success', 'Subtopic updated successfully.');
+    }
 }

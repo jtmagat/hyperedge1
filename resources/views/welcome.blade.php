@@ -530,7 +530,7 @@
 
       <h1 class="p0-title">Learn. Build.<br><em>Graduate.</em></h1>
 
-      <p class="p0-sub">A structured 12-module journey from zero to certified HTML developer — guided by real teachers.</p>
+      <p class="p0-sub">A structured 12-module journey from zero to certified HTML developer — guided by real facilitators.</p>
 
       <div class="p0-scroll">
         <span>Scroll to explore</span>

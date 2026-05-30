@@ -5,9 +5,10 @@
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <meta name="csrf-token" content="{{ csrf_token() }}">
 <title>@yield('title', 'Admin') — HyperEdge Academy</title>
-<link href="https://fonts.googleapis.com/css2?family=Syne:wght@400;600;700;800&family=DM+Sans:ital,opsz,wght@0,9..40,300;0,9..40,400;0,9..40,500;0,9..40,600;1,9..40,400&family=JetBrains+Mono:wght@400;500;600&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Syne:wght@400;600;700;800;900&family=DM+Sans:ital,opsz,wght@0,9..40,300;0,9..40,400;0,9..40,500;0,9..40,600;0,9..40,700;0,9..40,800;0,9..40,900;1,9..40,300;1,9..40,400;1,9..40,500;1,9..40,600;1,9..40,700;1,9..40,800;1,9..40,900&family=JetBrains+Mono:wght@400;500;600;700;800&display=swap" rel="stylesheet">
 <style>
 *,*::before,*::after{margin:0;padding:0;box-sizing:border-box}
+strong, b { font-weight: 700 !important; }
 
 :root {
   /* Palette: Ivory + Deep Navy + Gold */
@@ -82,7 +83,7 @@ body { display:flex; min-height:100vh; }
 }
 .logo-sq img { width:100%; height:100%; object-fit:cover; }
 .logo-text {
-  font-family: 'Syne', sans-serif;
+  font-family: 'DM Sans', sans-serif;
   font-size: 14px;
   font-weight: 800;
   color: #fff;
@@ -208,7 +209,25 @@ body { display:flex; min-height:100vh; }
 .logout-btn:hover { border-color: rgba(192,57,43,0.35); color: #f87171; }
 
 /* ── MAIN ─────────────────────────────────── */
-.main { margin-left: var(--sidebar-w); flex:1; display:flex; flex-direction:column; min-height:100vh; }
+.main {
+  margin-left: 252px; /* Absolute explicit pixel fallback */
+  margin-left: var(--sidebar-w);
+  width: calc(100% - 252px);
+  width: calc(100% - var(--sidebar-w));
+  flex:1;
+  display:flex;
+  flex-direction:column;
+  min-height:100vh;
+  min-width: 0;
+}
+
+.topbar-wrapper {
+  position: sticky;
+  top: 0;
+  z-index: 40;
+  width: 100%;
+  transition: transform 0.3s ease-in-out;
+}
 
 .topbar {
   padding: 0 32px;
@@ -218,9 +237,6 @@ body { display:flex; min-height:100vh; }
   align-items: center;
   justify-content: space-between;
   background: var(--surface);
-  position: sticky;
-  top: 0;
-  z-index: 40;
   animation: slideDown 0.4s ease;
 }
 @keyframes slideDown { from{opacity:0;transform:translateY(-6px)} to{opacity:1;transform:none} }
@@ -334,13 +350,23 @@ body { display:flex; min-height:100vh; }
   justify-content: space-between;
 }
 .card-title {
-  font-family: 'Syne', sans-serif;
+  font-family: 'DM Sans', sans-serif;
   font-size: 13px;
   font-weight: 700;
   color: var(--ink);
   letter-spacing: -0.02em;
 }
 .card-sub { font-size: 11px; color: var(--muted); margin-top: 2px; }
+
+/* ── SECTION TITLE ───────────────────────── */
+.section-title {
+  font-family: 'DM Sans', sans-serif;
+  font-size: 18px;
+  font-weight: 800;
+  color: var(--ink);
+  letter-spacing: -0.02em;
+  margin-bottom: 20px;
+}
 
 /* Table */
 table { width:100%; border-collapse:collapse; font-size:12.5px; }
@@ -392,7 +418,10 @@ tr:hover td { background: var(--bg); }
 
     <div class="nav-section">Manage</div>
     <a href="{{ route('admin.teachers.index') }}" class="nav-item {{ request()->routeIs('admin.teachers.*') ? 'active' : '' }}">
-      <div class="nav-icon">👨‍🏫</div> Teachers
+      <div class="nav-icon">👨‍🏫</div> Facilitators
+    </a>
+    <a href="{{ route('admin.students.index') }}" class="nav-item {{ request()->routeIs('admin.students.*') ? 'active' : '' }}">
+      <div class="nav-icon">🎓</div> Students
     </a>
     <a href="{{ route('admin.vouchers.index') }}" class="nav-item {{ request()->routeIs('admin.vouchers.*') ? 'active' : '' }}">
       <div class="nav-icon">🎟️</div> Vouchers
@@ -412,15 +441,17 @@ tr:hover td { background: var(--bg); }
 </aside>
 
 <main class="main">
-  <div class="topbar">
-    <div class="topbar-left">
-      <div class="topbar-eyebrow">Admin Panel</div>
-      <div class="topbar-title">HyperEdge Academy — Control Center</div>
-    </div>
-    <div class="topbar-right">
-      <div class="tbar-date">{{ now()->format('D · M j · Y') }}</div>
-      <a href="{{ route('admin.vouchers.index') }}" class="btn btn-ghost">🎟️ Vouchers</a>
-      <a href="{{ route('admin.teachers.create') }}" class="btn btn-primary">+ Add Teacher</a>
+  <div class="topbar-wrapper">
+    <div class="topbar">
+      <div class="topbar-left">
+        <div class="topbar-eyebrow">Admin Panel</div>
+        <div class="topbar-title">HyperEdge Academy — Control Center</div>
+      </div>
+      <div class="topbar-right">
+        <div class="tbar-date">{{ now()->format('D · M j · Y') }}</div>
+        <a href="{{ route('admin.vouchers.index') }}" class="btn btn-ghost">🎟️ Vouchers</a>
+        <a href="{{ route('admin.teachers.create') }}" class="btn btn-primary">+ Add Facilitator</a>
+      </div>
     </div>
   </div>
 
@@ -434,6 +465,28 @@ tr:hover td { background: var(--bg); }
     @yield('content')
   </div>
 </main>
+
+<script>
+document.addEventListener('DOMContentLoaded', () => {
+  let lastScrollTop = 0;
+  const topbarWrapper = document.querySelector('.topbar-wrapper');
+  if (topbarWrapper) {
+    window.addEventListener('scroll', () => {
+      let scrollTop = window.pageYOffset || document.documentElement.scrollTop;
+      if (scrollTop > lastScrollTop && scrollTop > 54) {
+        // Scrolling DOWN -> Hide Topbar smoothly
+        topbarWrapper.style.transition = 'transform 0.3s ease-in-out';
+        topbarWrapper.style.transform = 'translateY(-100%)';
+      } else if (scrollTop < lastScrollTop) {
+        // Scrolling UP -> Reveal Topbar snappily
+        topbarWrapper.style.transition = 'transform 0.15s ease-out';
+        topbarWrapper.style.transform = 'translateY(0)';
+      }
+      lastScrollTop = scrollTop <= 0 ? 0 : scrollTop;
+    }, { passive: true });
+  }
+});
+</script>
 
 </body>
 </html>
